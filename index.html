@@ -36,6 +36,80 @@
   --netflix-glow:rgba(229,9,20,0.1);
 }
 
+/* ── LIGHT MODE ── */
+html.light {
+  --bg:        #f5f5f7;
+  --surface:   #ffffff;
+  --border:    rgba(0,0,0,0.08);
+  --text:      #1a1a1a;
+  --muted:     #999999;
+  --dimmed:    #cccccc;
+
+  --ps-glow:   rgba(0,112,209,0.08);
+  --apple:     #1a1a1a;
+  --apple-mid: #555555;
+  --apple-glow:rgba(0,0,0,0.04);
+  --xbox-glow: rgba(82,176,67,0.08);
+  --spotify-glow:rgba(29,185,84,0.08);
+  --netflix-glow:rgba(229,9,20,0.06);
+}
+
+html.light body::before { opacity: 0.15; }
+
+html.light .all-table thead tr { background: #ebebeb; }
+html.light .divider-row td     { background: #ebebeb; }
+html.light .all-table tbody tr:hover { background: rgba(0,0,0,0.02); }
+html.light .price-card { box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+html.light nav { background: #f5f5f7; }
+html.light header { background: #f5f5f7; }
+html.light footer { background: #f5f5f7; }
+
+/* ── THEME TOGGLE BUTTON ── */
+.theme-toggle {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 999;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 50px;
+  padding: 8px 16px;
+  font-family: 'Syne', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.theme-toggle:hover {
+  color: var(--text);
+  border-color: var(--text);
+}
+
+.toggle-icon {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: background 0.3s;
+}
+
+html:not(.light) .toggle-icon {
+  background: #e8e8e8;
+  box-shadow: inset -3px 0 0 #555;
+}
+
+html.light .toggle-icon {
+  background: #ffd700;
+  box-shadow: 0 0 6px rgba(255,215,0,0.6);
+}
+
 *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
 
 html { scroll-behavior: smooth; }
@@ -444,6 +518,11 @@ footer {
 </head>
 <body>
 
+<button class="theme-toggle" onclick="toggleTheme()" id="theme-btn">
+  <div class="toggle-icon"></div>
+  <span id="theme-label">Light</span>
+</button>
+
 <header>
   <div class="wordmark">
     <span class="wordmark-card">Card</span>
@@ -569,7 +648,7 @@ footer {
     Prices are calculated daily based on current rates.<br>
     Confirm price before ordering — rate changes may apply.
   </p>
-  <p class="footer-contact">WHATSAPP 0503 076 424 &nbsp;·&nbsp; FOLLOW US ON SNAPCHAT @j_tweneboah</p>
+  <p class="footer-contact">WHATSAPP 0503 076 424 &nbsp;·&nbsp; FOLLOW US ON SNAPCHAT@j_tweneboah</p>
 </footer>
 
 <script>
@@ -750,6 +829,25 @@ buildGrid('spotify-gh-grid', spotifyGH, 'spotify', true);
 buildGrid('netflix-grid',  netflixUS, 'netflix');
 buildGrid('netflix-gh-grid', netflixGH, 'netflix', true);
 buildAllTable();
+
+// ── THEME TOGGLE ──
+function toggleTheme() {
+  const html = document.documentElement;
+  const label = document.getElementById('theme-label');
+  const isLight = html.classList.toggle('light');
+  label.textContent = isLight ? 'Dark' : 'Light';
+  localStorage.setItem('cv-theme', isLight ? 'light' : 'dark');
+}
+
+// Restore saved preference
+(function() {
+  const saved = localStorage.getItem('cv-theme');
+  if (saved === 'light') {
+    document.documentElement.classList.add('light');
+    const label = document.getElementById('theme-label');
+    if (label) label.textContent = 'Dark';
+  }
+})();
 
 // ── TAB SWITCHING ──
 function showBrand(name) {
