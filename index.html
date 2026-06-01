@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CardVault — Price List</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #0a0a0a;
+  --surface:   #111111;
+  --border:    rgba(255,255,255,0.07);
+  --text:      #e8e8e8;
+  --muted:     #555555;
+  --dimmed:    #333333;
+
+  /* Brand palette — authentic */
+  --ps:        #003087;
+  --ps-light:  #0070D1;
+  --ps-glow:   rgba(0,112,209,0.15);
+
+  --apple:     #f5f5f7;
+  --apple-mid: #a1a1a6;
+  --apple-glow:rgba(245,245,247,0.08);
+
+  --xbox:      #107C10;
+  --xbox-light:#52B043;
+  --xbox-glow: rgba(82,176,67,0.12);
+
+  --spotify:   #1DB954;
+  --spotify-dk:#158A3E;
+  --spotify-glow:rgba(29,185,84,0.12);
+
+  --netflix:   #E50914;
+  --netflix-dk:#8B0000;
+  --netflix-glow:rgba(229,9,20,0.1);
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── NOISE TEXTURE OVERLAY ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1000;
+  opacity: 0.4;
+}
+
+/* ── HEADER ── */
+header {
+  padding: 48px 40px 0;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.wordmark {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  margin-bottom: 6px;
+}
+
+.wordmark-card {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 6px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.wordmark-vault {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 6px;
+  color: var(--text);
+  text-transform: uppercase;
+}
+
+.wordmark-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ps-light);
+  margin: 0 6px;
+  margin-bottom: 2px;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.header-rule {
+  height: 1px;
+  background: var(--border);
+  margin: 20px 0 0;
+}
+
+/* ── NAV ── */
+nav {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 40px;
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+nav::-webkit-scrollbar { display: none; }
+
+.nav-btn {
+  padding: 16px 20px;
+  font-family: 'Syne', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+  white-space: nowrap;
+  margin-bottom: -1px;
+}
+
+.nav-btn:hover { color: var(--text); }
+.nav-btn.active { color: var(--text); }
+.nav-btn[data-brand="all"].active    { border-color: var(--text); }
+.nav-btn[data-brand="ps"].active     { border-color: var(--ps-light); color: var(--ps-light); }
+.nav-btn[data-brand="apple"].active  { border-color: var(--apple); color: var(--apple); }
+.nav-btn[data-brand="xbox"].active   { border-color: var(--xbox-light); color: var(--xbox-light); }
+.nav-btn[data-brand="spotify"].active{ border-color: var(--spotify); color: var(--spotify); }
+.nav-btn[data-brand="netflix"].active{ border-color: var(--netflix); color: var(--netflix); }
+
+/* ── MAIN ── */
+main {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 40px 40px 80px;
+}
+
+/* ── SECTION ── */
+.section { display: none; }
+.section.active { display: block; }
+
+/* ── BRAND BLOCK ── */
+.brand-block {
+  margin-bottom: 56px;
+  animation: fadeUp 0.3s ease both;
+}
+
+@keyframes fadeUp {
+  from { opacity:0; transform: translateY(12px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+
+.brand-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand-color-bar {
+  width: 3px;
+  height: 32px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.ps-bar     { background: linear-gradient(180deg, var(--ps-light), var(--ps)); }
+.apple-bar  { background: linear-gradient(180deg, var(--apple), var(--apple-mid)); }
+.xbox-bar   { background: linear-gradient(180deg, var(--xbox-light), var(--xbox)); }
+.spotify-bar{ background: linear-gradient(180deg, var(--spotify), var(--spotify-dk)); }
+.netflix-bar{ background: linear-gradient(180deg, var(--netflix), var(--netflix-dk)); }
+
+.brand-title {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  line-height: 1;
+}
+.ps-txt     { color: var(--ps-light); }
+.apple-txt  { color: var(--apple); }
+.xbox-txt   { color: var(--xbox-light); }
+.spotify-txt{ color: var(--spotify); }
+.netflix-txt{ color: var(--netflix); }
+
+.brand-store {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 2.5px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-top: 3px;
+}
+
+/* ── REGION LABEL ── */
+.region-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  color: var(--dimmed);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  margin-top: 24px;
+}
+
+/* ── PRICE GRID ── */
+.price-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 8px;
+}
+
+.price-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 18px;
+  transition: border-color 0.2s, transform 0.15s;
+  cursor: default;
+  position: relative;
+  overflow: hidden;
+}
+
+.price-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.2s;
+  border-radius: 10px;
+}
+
+.price-card:hover { transform: translateY(-1px); }
+
+/* Brand hover glows */
+.ps-card::before     { background: var(--ps-glow); }
+.apple-card::before  { background: var(--apple-glow); }
+.xbox-card::before   { background: var(--xbox-glow); }
+.spotify-card::before{ background: var(--spotify-glow); }
+.netflix-card::before{ background: var(--netflix-glow); }
+.gp-card::before     { background: var(--xbox-glow); }
+
+.price-card:hover::before { opacity: 1; }
+
+/* Brand top accent line */
+.price-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  border-radius: 10px 10px 0 0;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.ps-card::after      { background: var(--ps-light); }
+.apple-card::after   { background: var(--apple); }
+.xbox-card::after    { background: var(--xbox-light); }
+.spotify-card::after { background: var(--spotify); }
+.netflix-card::after { background: var(--netflix); }
+.gp-card::after      { background: var(--xbox-light); }
+.price-card:hover::after { opacity: 1; }
+
+.card-denom {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+.card-price {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+.ps-price     { color: var(--ps-light); }
+.apple-price  { color: var(--apple); }
+.xbox-price   { color: var(--xbox-light); }
+.spotify-price{ color: var(--spotify); }
+.netflix-price{ color: var(--netflix); }
+
+.card-currency {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+  margin-top: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.5px;
+}
+
+/* Game Pass special card */
+.gp-card {
+  border-color: rgba(82,176,67,0.2);
+  grid-column: span 2;
+}
+
+.gp-tag {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--xbox-light);
+  background: rgba(82,176,67,0.1);
+  border: 1px solid rgba(82,176,67,0.2);
+  border-radius: 4px;
+  padding: 2px 7px;
+  margin-bottom: 8px;
+}
+
+/* ── ALL-BRANDS TABLE ── */
+.all-table-wrap {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.all-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.all-table thead tr {
+  background: #0f0f0f;
+}
+
+.all-table th {
+  padding: 12px 18px;
+  font-family: 'Syne', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.all-table th:last-child { text-align: right; }
+
+.all-table td {
+  padding: 11px 18px;
+  font-size: 13px;
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+}
+
+.all-table td:last-child {
+  text-align: right;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.all-table tbody tr:last-child td { border-bottom: none; }
+.all-table tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+/* Section divider row */
+.divider-row td {
+  padding: 8px 18px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--dimmed);
+  background: #0c0c0c;
+  border-top: 1px solid var(--border);
+}
+
+/* Brand pill in all-table */
+.brand-pill {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  border-radius: 3px;
+  padding: 2px 6px;
+  margin-right: 8px;
+}
+.pill-ps      { background:rgba(0,112,209,0.15);  color:var(--ps-light); }
+.pill-apple   { background:rgba(245,245,247,0.08); color:var(--apple-mid); }
+.pill-xbox    { background:rgba(82,176,67,0.12);   color:var(--xbox-light); }
+.pill-spotify { background:rgba(29,185,84,0.12);   color:var(--spotify); }
+.pill-netflix { background:rgba(229,9,20,0.12);    color:var(--netflix); }
+
+/* ── FOOTER ── */
+footer {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 40px 48px;
+  border-top: 1px solid var(--border);
+  padding-top: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.footer-note {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.3px;
+  line-height: 1.6;
+}
+
+.footer-contact {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text);
+  letter-spacing: 0.5px;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 600px) {
+  header, nav, main, footer { padding-left: 20px; padding-right: 20px; }
+  .price-grid { grid-template-columns: 1fr 1fr; }
+  .gp-card { grid-column: span 2; }
+  .all-table th, .all-table td { padding: 10px 12px; }
+  footer { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wordmark">
+    <span class="wordmark-card">Card</span>
+    <div class="wordmark-dot"></div>
+    <span class="wordmark-vault">Vault</span>
+  </div>
+  <p style="font-size:11px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;font-weight:500;">Digital Gift Cards — Price List</p>
+  <div class="header-rule"></div>
+</header>
+
+<nav>
+  <button class="nav-btn active" data-brand="all"     onclick="showBrand('all')">All Products</button>
+  <button class="nav-btn"        data-brand="ps"      onclick="showBrand('ps')">PlayStation</button>
+  <button class="nav-btn"        data-brand="apple"   onclick="showBrand('apple')">iTunes / Apple</button>
+  <button class="nav-btn"        data-brand="xbox"    onclick="showBrand('xbox')">Xbox</button>
+  <button class="nav-btn"        data-brand="spotify" onclick="showBrand('spotify')">Spotify</button>
+  <button class="nav-btn"        data-brand="netflix" onclick="showBrand('netflix')">Netflix</button>
+</nav>
+
+<main>
+
+  <!-- ALL PRODUCTS -->
+  <div class="section active" id="sec-all">
+    <div class="all-table-wrap">
+      <table class="all-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Store</th>
+            <th>Price (GHS)</th>
+          </tr>
+        </thead>
+        <tbody id="all-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PLAYSTATION -->
+  <div class="section" id="sec-ps">
+    <div class="brand-block">
+      <div class="brand-header">
+        <div class="brand-color-bar ps-bar"></div>
+        <div>
+          <div class="brand-title ps-txt">PlayStation Store</div>
+          <div class="brand-store">US Store (USD) and UK Store (GBP)</div>
+        </div>
+      </div>
+      <div class="region-label">United States — USD</div>
+      <div class="price-grid" id="ps-us-grid"></div>
+      <div class="region-label">United Kingdom — GBP</div>
+      <div class="price-grid" id="ps-uk-grid"></div>
+    </div>
+  </div>
+
+  <!-- APPLE -->
+  <div class="section" id="sec-apple">
+    <div class="brand-block">
+      <div class="brand-header">
+        <div class="brand-color-bar apple-bar"></div>
+        <div>
+          <div class="brand-title apple-txt">iTunes / Apple</div>
+          <div class="brand-store">US Store (USD)</div>
+        </div>
+      </div>
+      <div class="region-label">United States — USD</div>
+      <div class="price-grid" id="apple-grid"></div>
+    </div>
+  </div>
+
+  <!-- XBOX -->
+  <div class="section" id="sec-xbox">
+    <div class="brand-block">
+      <div class="brand-header">
+        <div class="brand-color-bar xbox-bar"></div>
+        <div>
+          <div class="brand-title xbox-txt">Xbox</div>
+          <div class="brand-store">US Store (USD) — includes Game Pass Ultimate</div>
+        </div>
+      </div>
+      <div class="region-label">United States — USD</div>
+      <div class="price-grid" id="xbox-grid"></div>
+    </div>
+  </div>
+
+  <!-- SPOTIFY -->
+  <div class="section" id="sec-spotify">
+    <div class="brand-block">
+      <div class="brand-header">
+        <div class="brand-color-bar spotify-bar"></div>
+        <div>
+          <div class="brand-title spotify-txt">Spotify</div>
+          <div class="brand-store">US Store (USD) and Ghana Store (GHS)</div>
+        </div>
+      </div>
+      <div class="region-label">United States — USD</div>
+      <div class="price-grid" id="spotify-grid"></div>
+      <div class="region-label">Ghana Store — GHS Subscription Service</div>
+      <div class="price-grid" id="spotify-gh-grid"></div>
+    </div>
+  </div>
+
+  <!-- NETFLIX -->
+  <div class="section" id="sec-netflix">
+    <div class="brand-block">
+      <div class="brand-header">
+        <div class="brand-color-bar netflix-bar"></div>
+        <div>
+          <div class="brand-title netflix-txt">Netflix</div>
+          <div class="brand-store">US Store (USD) and Ghana Store (GHS)</div>
+        </div>
+      </div>
+      <div class="region-label">United States — USD</div>
+      <div class="price-grid" id="netflix-grid"></div>
+      <div class="region-label">Ghana Store — GHS Subscription Service</div>
+      <div class="price-grid" id="netflix-gh-grid"></div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <p class="footer-note">
+    Prices are calculated daily based on current rates.<br>
+    Confirm price before ordering — rate changes may apply.
+  </p>
+  <p class="footer-contact">WHATSAPP 0503 076 424 &nbsp;·&nbsp; FOLLOW US ON SNAPCHAT @j_tweneboah</p>
+</footer>
+
+<script>
+// ── HELPERS ──
+function sellPrice(basket) {
+  const trueCost = basket * (1 + 0.17 + 0.05);
+  return Math.ceil((trueCost * 1.15) / 5) * 5;
+}
+
+function fmt(n) {
+  return n.toLocaleString('en-GH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+// ── DATA ──
+const psUS = [
+  { denom:'$1',   basket:13.80  },
+  { denom:'$2',   basket:27.24  },
+  { denom:'$3',   basket:40.81  },
+  { denom:'$4',   basket:53.89  },
+  { denom:'$5',   basket:68.29  },
+  { denom:'$10',  basket:131.90 },
+  { denom:'$25',  basket:288.05 },
+  { denom:'$50',  basket:576.10 },
+  { denom:'$75',  basket:864.14 },
+  { denom:'$100', basket:1153.00},
+];
+
+const psUK = [
+  { denom:'£10',  basket:162.03  },
+  { denom:'£20',  basket:309.41  },
+  { denom:'£40',  basket:595.18  },
+  { denom:'£50',  basket:757.93  },
+  { denom:'£70',  basket:1045.00 },
+  { denom:'£100', basket:1456.00 },
+  { denom:'£120', basket:1743.00 },
+  { denom:'£150', basket:2179.00 },
+  { denom:'£200', basket:2893.00 },
+];
+
+const appleData = [
+  { denom:'$2',   basket:24.00   },
+  { denom:'$3',   basket:36.01   },
+  { denom:'$4',   basket:48.01   },
+  { denom:'$5',   basket:60.01   },
+  { denom:'$10',  basket:120.02  },
+  { denom:'$15',  basket:180.03  },
+  { denom:'$20',  basket:240.04  },
+  { denom:'$25',  basket:300.05  },
+  { denom:'$30',  basket:360.06  },
+  { denom:'$40',  basket:480.08  },
+  { denom:'$50',  basket:600.10  },
+  { denom:'$60',  basket:720.12  },
+  { denom:'$70',  basket:840.14  },
+  { denom:'$100', basket:1201.00 },
+  { denom:'$200', basket:2401.00 },
+  { denom:'$300', basket:3601.00 },
+  { denom:'$400', basket:4801.00 },
+  { denom:'$500', basket:6001.00 },
+];
+
+const xboxData = [
+  { denom:'$5',   basket:59.25,  isGP:false },
+  { denom:'$10',  basket:115.61, isGP:false },
+  { denom:'$15',  basket:173.42, isGP:false },
+  { denom:'$20',  basket:231.23, isGP:false },
+  { denom:'$25',  basket:290.00, isGP:false },
+  { denom:'$50',  basket:578.06, isGP:false },
+  { denom:'$100', basket:1157.00,isGP:false },
+  { denom:'Game Pass Ultimate — 1 Month', basket:337.08, isGP:true },
+];
+
+const spotifyUS = [
+  { denom:'$10',  basket:122.42  },
+  { denom:'$12',  basket:187.23  },
+  { denom:'$30',  basket:388.86  },
+  { denom:'$36',  basket:561.69  },
+  { denom:'$60',  basket:720.00  },
+  { denom:'$72',  basket:1122.00 },
+  { denom:'$120', basket:1854.00 },
+];
+
+// Ghana Spotify — cost is GHS basket, no MTCGAME commission
+// Sell = basket + 5% bank, then + service fee margin
+const spotifyGH = [
+  { denom:'Individual — 1 Month',  cost:26.00  },
+  { denom:'Individual — 3 Months', cost:72.00  },
+  { denom:'Individual — 6 Months', cost:144.00 },
+  { denom:'Individual — 1 Year',   cost:240.00 },
+  { denom:'Student — 1 Month',     cost:13.00  },
+  { denom:'Duo — 1 Month',         cost:33.00  },
+  { denom:'Family — 1 Month',      cost:43.00  },
+];
+
+const netflixUS = [
+  { denom:'$20',  basket:251.70  },
+  { denom:'$25',  basket:316.13  },
+  { denom:'$30',  basket:375.74  },
+  { denom:'$50',  basket:628.64  },
+  { denom:'$60',  basket:748.47  },
+  { denom:'$100', basket:1259.00 },
+];
+
+const netflixGH = [
+  { denom:'Basic — 1 Month',    cost:49.30 },
+  { denom:'Standard — 1 Month', cost:61.64 },
+  { denom:'Premium — 1 Month',  cost:73.98 },
+];
+
+// Ghana service sell price = cost + 5% bank + ~20% service fee, round to 5
+function ghSell(cost) {
+  const withBank = cost * 1.05;
+  return Math.ceil((withBank * 1.20) / 5) * 5;
+}
+
+// ── BUILD PRICE GRID ──
+function buildGrid(gridId, data, colorClass, isGhana = false) {
+  const grid = document.getElementById(gridId);
+  if (!grid) return;
+  data.forEach(item => {
+    const price = isGhana ? ghSell(item.cost) : sellPrice(item.basket);
+    const card = document.createElement('div');
+    const gpClass = item.isGP ? 'gp-card' : '';
+    card.className = `price-card ${colorClass}-card ${gpClass}`;
+    card.innerHTML = `
+      ${item.isGP ? '<div class="gp-tag">Subscription</div>' : ''}
+      <div class="card-denom">${item.denom}</div>
+      <div class="card-price ${colorClass}-price">GHS ${fmt(price)}</div>
+      <div class="card-currency">${isGhana ? 'Ghana Subscription Service' : 'Gift Card'}</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// ── BUILD ALL TABLE ──
+function buildAllTable() {
+  const tbody = document.getElementById('all-tbody');
+
+  const sections = [
+    { label:'PlayStation Store — US (USD)', pill:'pill-ps',      data:psUS,       color:'ps-price',      store:'United States',  isGhana:false },
+    { label:'PlayStation Store — UK (GBP)', pill:'pill-ps',      data:psUK,       color:'ps-price',      store:'United Kingdom',  isGhana:false },
+    { label:'iTunes / Apple — US (USD)',    pill:'pill-apple',   data:appleData,  color:'apple-price',   store:'United States',  isGhana:false },
+    { label:'Xbox — US (USD)',              pill:'pill-xbox',    data:xboxData,   color:'xbox-price',    store:'United States',  isGhana:false },
+    { label:'Spotify — US (USD)',           pill:'pill-spotify', data:spotifyUS,  color:'spotify-price', store:'United States',  isGhana:false },
+    { label:'Spotify — Ghana (GHS)',        pill:'pill-spotify', data:spotifyGH,  color:'spotify-price', store:'Ghana',          isGhana:true  },
+    { label:'Netflix — US (USD)',           pill:'pill-netflix', data:netflixUS,  color:'netflix-price', store:'United States',  isGhana:false },
+    { label:'Netflix — Ghana (GHS)',        pill:'pill-netflix', data:netflixGH,  color:'netflix-price', store:'Ghana',          isGhana:true  },
+  ];
+
+  sections.forEach(s => {
+    const hdr = document.createElement('tr');
+    hdr.className = 'divider-row';
+    hdr.innerHTML = `<td colspan="3">${s.label}</td>`;
+    tbody.appendChild(hdr);
+
+    s.data.forEach(item => {
+      const price = s.isGhana ? ghSell(item.cost) : sellPrice(item.basket);
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>
+          <span class="brand-pill ${s.pill}"></span>
+          ${item.denom}${item.isGP ? ' &mdash; Subscription' : ''}
+        </td>
+        <td style="color:var(--muted);font-size:12px;">${s.store}</td>
+        <td class="${s.color}">GHS ${fmt(price)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  });
+}
+
+// ── BUILD ALL GRIDS ──
+buildGrid('ps-us-grid',    psUS,      'ps');
+buildGrid('ps-uk-grid',    psUK,      'ps');
+buildGrid('apple-grid',    appleData, 'apple');
+buildGrid('xbox-grid',     xboxData,  'xbox');
+buildGrid('spotify-grid',  spotifyUS, 'spotify');
+buildGrid('spotify-gh-grid', spotifyGH, 'spotify', true);
+buildGrid('netflix-grid',  netflixUS, 'netflix');
+buildGrid('netflix-gh-grid', netflixGH, 'netflix', true);
+buildAllTable();
+
+// ── TAB SWITCHING ──
+function showBrand(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + name).classList.add('active');
+  document.querySelector(`[data-brand="${name}"]`).classList.add('active');
+}
+</script>
+</body>
+</html>
